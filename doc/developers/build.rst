@@ -1,7 +1,7 @@
 Build from sources
 ==================
 
-This document describes the process to build ``bpfilter`` from sources. While ``bpfilter`` can be built on most systems, a recent (6.6+) Linux kernel is required with ``libbpf`` 1.2+ to run the ``bpfilter`` daemon. ``bpfilter`` officially supports Fedora 40+, CentOS Stream 9+, and Ubuntu 24.04+.
+This document describes the process to build ``bpfilter`` from sources. While ``bpfilter`` can be built on most systems, a recent (6.6+) Linux kernel is required with ``libbpf`` 1.2+ to run the ``bpfilter`` daemon. ``bpfilter`` officially supports Fedora 40+, CentOS Stream 9+, and Ubuntu 24.04+. There is also a nix flake which supports all the make targets except for ``doc``.
 
 If you want to perform a full build of ``bpfilter`` (including all test tests, code check, benchmarks, and documentation), the following dependencies are required:
 
@@ -83,6 +83,9 @@ If you want to perform a full build of ``bpfilter`` (including all test tests, c
         sed \
         xxd
 
+    ## Nix (this is experimental)
+    nix develop
+
 You can then use CMake to generate the build system:
 
 .. code-block:: shell
@@ -102,6 +105,6 @@ A full configuration (without any part disabled) will provide the following targ
 - ``test_bin``: build the binaries needed to run the tests (below).
 - ``test``: run all the tests. This command will run ``unit``, ``check``, ``e2e``, ``fuzzing``, and ``integration`` targets. See :doc:`tests` for more information.
 - ``check``: run ``clang-tidy`` and ``clang-format`` against the source files.
-- ``benchmarks``: run the benchmarks on ``bpfilter``.
+- ``benchmark``: run the benchmarks on ``bpfilter``.
 
 The build artifacts are located in ``$BUILD_DIRECTORY/output``.
