@@ -11,6 +11,11 @@
       let
         pkgs = import nixpkgs {
           inherit system;
+          overlays = [
+            (final: prev: {
+              bpfilter = (final.callPackage ./derivation.nix {});
+            })
+          ];
         };
 
         # zerocallusedregs is invalid with -target bpf
@@ -39,39 +44,9 @@
           xxd
         ];
 
-        version = "0.0.1";
-
-        bpfilter = pkgs.stdenv.mkDerivation {
-          pname = "bpfilter";
-          inherit version;
-
-          src = ./.;
-
-          inherit hardeningDisable;
-          nativeBuildInputs = commonNativeBuildInputs;
-          buildInputs = commonBuildInputs;
-
-          cmakeFlags = [
-            "-DDEFAULT_PROJECT_VERSION=${version}"
-            "-DNO_DOCS=1"
-            "-DNO_TESTS=1"
-            "-DNO_CHECKS=1"
-            "-DNO_BENCHMARKS=1"
-          ];
-
-          outputs = [ "out" "lib" "dev" ];
-
-          preFixup = ''
-            substituteInPlace $out/lib/systemd/system/bpfilter.service \
-              --replace-fail /usr/sbin/bpfilter $out/bin/bpfilter
-
-            # workaround for https://github.com/NixOS/nixpkgs/issues/144170
-            substituteInPlace $lib/lib/pkgconfig/bpfilter.pc --replace-fail \''${prefix}/ ""
-          '';
-        };
-
       in {
-        packages.default = bpfilter;
+        packages.default = pkgs.bpfilter;
+        packages.bpfilter = pkgs.bpfilter;
 
         devShells.default = pkgs.mkShell {
           name = "bpfilter-dev";
